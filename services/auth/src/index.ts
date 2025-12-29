@@ -5,7 +5,7 @@ import { sql } from "./utils/db.js";
 
 dotenv.config();
 
-async function initDb(){
+async function initDb() {
     try{
 
      await sql`
@@ -38,7 +38,7 @@ async function initDb(){
 
      await sql`
        CREATE TABLE IF NOT EXISTS skills (
-        skill_id SERIAL PRIMARY_KEY,
+        skill_id SERIAL PRIMARY KEY,
         name VARCHAR(100) NOT NULL UNIQUE
        )
      `;
