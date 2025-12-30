@@ -4,6 +4,7 @@ import { sql } from "../utils/db.js";
 import axios from 'axios';
 import getBuffer from "../utils/buffer.js";
 import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
 export const registerUser = TryCatch(async (req, res, next) => {
     const { name, email, password, phoneNumber, role, bio } = req.body;
     if (!name || !email || !password || !phoneNumber || !role) {
@@ -34,6 +35,17 @@ export const registerUser = TryCatch(async (req, res, next) => {
         const user = await sql `INSERT INTO users (name, email, password, phone_number, role,bio,resume, resume_public_id) 
             VALUES (${name},${email},${hashPassword},${phoneNumber},${role}, ${bio},${data.url},${data.public_id}) RETURNING
             user_id, name,email, phone_number, role,bio,resume,created_at`;
+        registeredUser = user;
     }
-    res.json(email);
+    const token = jwt.sign({ id: registeredUser?.user_id }, process.env.JWT_SECRET, {
+        expiresIn: "15d",
+    });
+    res.json({
+        message: "User Registered.",
+        registeredUser,
+        token
+    });
+});
+export const loginUser = TryCatch(async (req, res, next) => {
+    const { email, password };
 });
