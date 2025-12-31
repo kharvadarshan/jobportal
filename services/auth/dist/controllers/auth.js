@@ -5,6 +5,8 @@ import axios from 'axios';
 import getBuffer from "../utils/buffer.js";
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { forgotPasswordTemplate } from '../utils/templete.js';
+import { publishToTopic } from "../producer.js";
 export const registerUser = TryCatch(async (req, res, next) => {
     const { name, email, password, phoneNumber, role, bio } = req.body;
     if (!name || !email || !password || !phoneNumber || !role) {
@@ -47,5 +49,62 @@ export const registerUser = TryCatch(async (req, res, next) => {
     });
 });
 export const loginUser = TryCatch(async (req, res, next) => {
-    const { email, password };
+    const { email, password } = req.body;
+    if (!email || !password) {
+        throw new ErrorHandler(400, "Please fill all details.");
+    }
+    const user = await sql `
+        SELECT u.user_id, u.name, u.email,u.password, u.phone_number, u.role, u.bio,
+        u.resume, u.profile_pic, u.subscription, ARRAY_AGG(s.name) FILTER (WHERE s.name IS NOT NULL) as skills
+        FROM users u LEFT JOIN user_skills us ON u.user_id = us.user_id 
+        LEFT JOIN skills s ON us.skill_id = s.skill_id
+        WHERE u.email = ${email} GROUP BY u.user_id;
+        `;
+    if (user.length === 0) {
+        throw new ErrorHandler(400, "Invalid credentials");
+    }
+    const userObject = user[0];
+    const matchPassword = await bcrypt.compare(password, userObject.password);
+    if (!matchPassword) {
+        throw new ErrorHandler(400, "Invalid credentials");
+    }
+    userObject.skills = userObject.skills || [];
+    delete userObject.password;
+    const token = jwt.sign({ id: userObject?.user_id }, process.env.JWT_SECRET, {
+        expiresIn: "15d",
+    });
+    res.json({
+        message: "User Logged in.",
+        userObject,
+        token
+    });
+});
+export const forgotPassword = TryCatch(async (req, res, next) => {
+    const { email } = req.body;
+    if (!email) {
+        throw new ErrorHandler(400, "email is required.");
+    }
+    const users = await sql `SELECT user_id, email FROM users WHERE email =${email} `;
+    if (users.length === 0) {
+        return res.json({
+            message: "If that email exists, we have sent a reset link",
+        });
+    }
+    const user = users[0];
+    const resetToken = jwt.sign({
+        email: user.email,
+        type: "reset"
+    }, process.env.JWT_SECRET, { expiresIn: "15m" });
+    const resetLink = `${process.env.FRONTEND_URL}/reset/${resetToken}`;
+    const message = {
+        to: email,
+        subject: "Reset your password - InternHire",
+        html: forgotPasswordTemplate(resetLink)
+    };
+    publishToTopic("send-mail", message).catch((err) => {
+        console.error("Failed to send message:", err);
+    });
+    res.json({
+        message: "If that email exists, we have sent a reset link.",
+    });
 });

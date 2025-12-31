@@ -8,7 +8,9 @@ const dotenv_1 = __importDefault(require("dotenv"));
 const cors_1 = __importDefault(require("cors"));
 const routes_js_1 = __importDefault(require("./routes.js"));
 const cloudinary_1 = require("cloudinary");
+const consumer_js_1 = require("./consumer.js");
 dotenv_1.default.config();
+(0, consumer_js_1.startSendMailConsumer)();
 cloudinary_1.v2.config({
     cloud_name: process.env.CLOUD_NAME,
     api_key: process.env.API_KEY,
