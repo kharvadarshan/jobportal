@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getUserProfile = exports.myProfile = void 0;
+exports.updateUserProfile = exports.getUserProfile = exports.myProfile = void 0;
 const TryCatch_js_1 = require("../utils/TryCatch.js");
 const errorHandler_js_1 = __importDefault(require("../utils/errorHandler.js"));
 const db_js_1 = require("../utils/db.js");
@@ -29,4 +29,23 @@ exports.getUserProfile = (0, TryCatch_js_1.TryCatch)(async (req, res, next) => {
     const user = users[0];
     user.skills = user.skills || [];
     res.json(user);
+});
+exports.updateUserProfile = (0, TryCatch_js_1.TryCatch)(async (req, res) => {
+    const user = req.user;
+    if (!user) {
+        throw new errorHandler_js_1.default(401, "Authentication required.");
+    }
+    const { name, phoneNumber, bio } = req.body;
+    const newName = name || user.name;
+    const newPhoneNumber = phoneNumber || user.phone_number;
+    const newBio = bio || user.bio;
+    const updateUser = await (0, db_js_1.sql) `
+                UPDATE users SET name=${newName}, phone_number = ${newPhoneNumber}, bio=${newBio}
+                WHERE user_id = ${user.user_id}
+                RETURNING user_id,name,email, phone_number, bio
+        `;
+    res.json({
+        message: "Profile Updated successfully.",
+        updateUser,
+    });
 });

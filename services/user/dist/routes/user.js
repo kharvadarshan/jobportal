@@ -9,4 +9,5 @@ const user_1 = require("../controllers/user");
 const router = express_1.default.Router();
 router.get("/me", auth_1.isAuth, user_1.myProfile);
 router.get("/:userId", auth_1.isAuth, user_1.getUserProfile);
+router.put("/update/profile", auth_1.isAuth, user_1.updateUserProfile);
 exports.default = router;
