@@ -1,7 +1,14 @@
 import app from './app.js';
 import dotenv from 'dotenv';
 import { sql } from "./utils/db.js";
+import { createClient } from 'redis';
 dotenv.config();
+export const redisClient = createClient({
+    url: process.env.REDIS_URL
+});
+redisClient.connect()
+    .then(() => console.log("Connected to redis."))
+    .catch((error) => console.error("Failed to connect to Redis.", error));
 async function initDb() {
     try {
         await sql `
@@ -50,6 +57,7 @@ async function initDb() {
         process.exit(1);
     }
 }
+;
 initDb().then(() => {
     app.listen(process.env.PORT, () => {
         console.log(`Auth Service is running on http://localhost:${process.env.PORT}`);
