@@ -1,6 +1,6 @@
 import express from "express";
 import { isAuth } from "../middleware/auth.js";
-import { createCompany, deleteCompany,createJob, updateJob,getAllCompany,getCompanyDetails,getAllActiveJobs } from "../controllers/job.js";
+import { createCompany, deleteCompany,createJob, updateJob,getAllCompany,getCompanyDetails,getAllActiveJobs, applyForJob } from "../controllers/job.js";
 import uploadFile from "../middleware/multer.js";
 
 const router = express.Router();
@@ -12,6 +12,7 @@ router.put("/:jobId",isAuth,updateJob);
 router.get("/company/all",isAuth,getAllCompany);
 router.get("/company/:id",isAuth,getCompanyDetails);
 router.get("/all",isAuth,getAllActiveJobs);
+
 
 
 export default router;
