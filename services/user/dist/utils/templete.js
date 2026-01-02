@@ -1,7 +1,4 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.forgotPasswordTemplate = void 0;
-const forgotPasswordTemplate = (resetLink) => {
+export const forgotPasswordTemplate = (resetLink) => {
     return `
 <!DOCTYPE html>
 <html lang="en">
@@ -160,4 +157,3 @@ This is an automated message, please do not reply.
 </html>
 `;
 };
-exports.forgotPasswordTemplate = forgotPasswordTemplate;

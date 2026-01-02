@@ -1,7 +1,7 @@
 import { NextFunction ,Response} from "express";
 import  jwt, { JwtPayload } from 'jsonwebtoken';
 import { Request } from "express";
-import { sql } from "../utils/db";
+import { sql } from "../utils/db.js";
 
 interface User{
     user_id:number;

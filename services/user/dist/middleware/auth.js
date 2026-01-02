@@ -1,13 +1,7 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.isAuth = void 0;
-const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
-const db_1 = require("../utils/db");
+import jwt from 'jsonwebtoken';
+import { sql } from "../utils/db.js";
 ;
-const isAuth = async (req, res, next) => {
+export const isAuth = async (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -17,7 +11,7 @@ const isAuth = async (req, res, next) => {
             return;
         }
         const token = authHeader.split(" ")[1];
-        const decodedPayload = jsonwebtoken_1.default.verify(token, process.env.JWT_SECRET);
+        const decodedPayload = jwt.verify(token, process.env.JWT_SECRET);
         if (!decodedPayload || !decodedPayload.id) {
             res.status(401).json({
                 message: "Invalid Token.",
@@ -25,7 +19,7 @@ const isAuth = async (req, res, next) => {
             return;
         }
         ;
-        const users = await (0, db_1.sql) `
+        const users = await sql `
                     SELECT u.user_id, u.name, u.email, u.phone_number, u.role,
                     u.bio, u.resume, u.resume_public_id, u.profile_pic, u.profile_pic_public_id,
                     u.subscription, ARRAY_AGG(s.name) FILTER (WHERE s.name IS NOT NULL) as skills
@@ -52,4 +46,3 @@ const isAuth = async (req, res, next) => {
         });
     }
 };
-exports.isAuth = isAuth;

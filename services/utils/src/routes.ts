@@ -8,6 +8,7 @@ router.post("/upload",async(req:Request,res:Response)=>{
     try {
         
         const { buffer, public_id }=req.body;
+
         
         if(public_id)
         {
