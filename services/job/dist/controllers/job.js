@@ -88,3 +88,44 @@ export const createJob = TryCatch(async (req, res) => {
         job: newJob
     });
 });
+export const updateJob = TryCatch(async (req, res) => {
+    const user = req.user;
+    if (!user) {
+        throw new ErrorHandler(401, "Authentication required.");
+    }
+    if (user.role !== "recruiter") {
+        throw new ErrorHandler(403, "Forbidden: Only recruiter can create a company.");
+    }
+    const { title, description, salary, location, role, job_type, work_location, company_id, openings, is_active } = req.body;
+    if (!title || !description || !salary || !location || !role || !openings) {
+        throw new ErrorHandler(400, "All the fields required.");
+    }
+    const existingJob = await sql `
+        SELECT posted_by_recruiter_id FROM jobs WHERE job_id = ${req.params.jobId}
+        `;
+    if (!existingJob || existingJob.length === 0) {
+        throw new ErrorHandler(404, "Job not found.");
+    }
+    console.log(existingJob);
+    if (existingJob[0].posted_by_recruiter_id !== user.user_id) {
+        throw new ErrorHandler(403, "Forbiden: You are not allowed.");
+    }
+    console.log(user);
+    const updateJob = await sql `
+        UPDATE jobs SET title= ${title},
+        description = ${description},
+        salary = ${salary},
+        location = ${location},
+        role = ${role},
+        job_type = ${job_type},
+        work_location = ${work_location},
+        openings = ${openings},
+        is_active = ${is_active}
+        WHERE job_id = ${req.params.jobId}
+        RETURNING *;
+        `;
+    res.json({
+        message: "Job updated successfully.",
+        job: updateJob
+    });
+});
