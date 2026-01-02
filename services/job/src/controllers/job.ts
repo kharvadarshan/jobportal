@@ -404,20 +404,3 @@ export const applyForJob = TryCatch(
 );
 
 
-export const getAllapplications = TryCatch(
-    async(
-        req:AuthenticatedRequest,
-        res
-    )=>{
-
-        const applications = await sql`
-        SELECT a.8,j.title AS job_title, j.salary AS job_salary, j.work_location
-        AS job_location FROM applications a JOIN jobs j ON a.job_id=j.job_id WHERE 
-        a.applicant_id = ${req.user?.user_id}
-        `;
-
-        res.json(applications);
-
-    }
-);
-

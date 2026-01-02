@@ -170,7 +170,7 @@ export const applyForJob = TryCatch(async (req, res) => {
     if (!resume) {
         throw new ErrorHandler(400, "You need to add resume in your profile to apply for this job.");
     }
-    const { job_id } = req.params;
+    const { job_id } = req.body;
     if (!job_id) {
         throw new ErrorHandler(400, "Job id is required.");
     }
@@ -202,4 +202,12 @@ export const applyForJob = TryCatch(async (req, res) => {
     res.json({
         message: "Applied for job successfully."
     });
+});
+export const getAllapplications = TryCatch(async (req, res) => {
+    const applications = await sql `
+        SELECT a.*,j.title AS job_title, j.salary AS job_salary, j.work_location
+        AS job_location FROM applications a JOIN jobs j ON a.job_id=j.job_id WHERE 
+        a.applicant_id = ${req.user?.user_id}
+        `;
+    res.json(applications);
 });
