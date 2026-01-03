@@ -2,7 +2,7 @@
 import express from "express";
 import cloudinary from 'cloudinary';
 import { Request,Response } from "express";
-import { SchemaType, GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import dotenv from 'dotenv';
 
 dotenv.config();
