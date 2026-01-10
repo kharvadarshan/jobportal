@@ -2,14 +2,15 @@
 import express from "express";
 import cloudinary from 'cloudinary';
 import { Request,Response } from "express";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenAI } from "@google/genai";
 import dotenv from 'dotenv';
 
 dotenv.config();
 
 const router = express.Router();
 
-const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+//const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+const ai = new GoogleGenAI({});
 
 router.post("/upload",async(req:Request,res:Response)=>{
     try {
@@ -87,15 +88,35 @@ router.post("/career",
                  }
                 }
                  `; 
-            const model = ai.getGenerativeModel({ model: "gemini-1.5-pro" });
-            const result = await model.generateContent(prompt);
-           
-            const response = await result.response();
-            const text = response.text();
+            
+
+            const response = await ai.models.generateContent({
+                model:"gemini-2.5-flash",
+                contents:prompt
+            })
+            
 
             let jsonResponse;
+            try{
 
-            jsonResponse = JSON.parse(rawText);
+                const rawText = response.text
+                    ?.replace(/```json/g,"")
+                    .replace(/```/g,"")
+                    .trim();
+                
+                if(!rawText){
+                    throw new Error("Ai did not return a valid text response.");
+                }
+
+                jsonResponse = JSON.parse(rawText)
+
+
+            }catch(error){
+                return res.status(500).json({
+                    message:"Ai returned response that was not valid JSON",
+                    rawResponse: response.text
+                });
+            }
 
             res.json(jsonResponse);
 
@@ -175,7 +196,7 @@ router.post("/resume-analyser",
            `; 
 
            const response  = await ai.models.generateContent({
-            model:"gemini-2.5-flash",
+            model:"gemini-3-pro",
             contents:[{
                 role:"user",
                 parts:[{
@@ -183,7 +204,7 @@ router.post("/resume-analyser",
                 },{
                    inlineData:{
                      mimeType:"application/pdf",
-                     data:pdfBase64.replace(/^data:application\/pdf; base64,/,"")
+                     data:pdfBase64.replace(/^data:application\/pdf;base64,/,"")
                    } 
                 }
             ]

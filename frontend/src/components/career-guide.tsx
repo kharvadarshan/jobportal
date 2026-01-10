@@ -1,6 +1,6 @@
 "use client"
 import React, { useState } from 'react'
-import { Sparkles,ArrowRight, X , Loader2, Target, Briefcase, TrendingUp } from "lucide-react"
+import { Sparkles,ArrowRight, X , Loader2, Target, Briefcase, TrendingUp, Lightbulb, BookOpen } from "lucide-react"
 import { CareerGuideResponse, UTILS_SERVICE } from '@/type'
 import axios from "axios"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog'

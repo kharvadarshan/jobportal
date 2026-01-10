@@ -5,11 +5,12 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const cloudinary_1 = __importDefault(require("cloudinary"));
-const generative_ai_1 = require("@google/generative-ai");
+const genai_1 = require("@google/genai");
 const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
 const router = express_1.default.Router();
-const ai = new generative_ai_1.GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+//const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+const ai = new genai_1.GoogleGenAI({});
 router.post("/upload", async (req, res) => {
     try {
         const { buffer, public_id } = req.body;
@@ -71,12 +72,27 @@ router.post("/career", async (req, res) => {
                  }
                 }
                  `;
-        const model = ai.getGenerativeModel({ model: "gemini-1.5-pro" });
-        const result = await model.generateContent(prompt);
-        const response = await result.response();
-        const text = response.text();
+        const response = await ai.models.generateContent({
+            model: "gemini-2.5-flash",
+            contents: prompt
+        });
         let jsonResponse;
-        jsonResponse = JSON.parse(rawText);
+        try {
+            const rawText = response.text
+                ?.replace(/```json/g, "")
+                .replace(/```/g, "")
+                .trim();
+            if (!rawText) {
+                throw new Error("Ai did not return a valid text response.");
+            }
+            jsonResponse = JSON.parse(rawText);
+        }
+        catch (error) {
+            return res.status(500).json({
+                message: "Ai returned response that was not valid JSON",
+                rawResponse: response.text
+            });
+        }
         res.json(jsonResponse);
     }
     catch (error) {
@@ -142,7 +158,7 @@ router.post("/resume-analyser", async (req, res) => {
            - Section organization and flow
            `;
         const response = await ai.models.generateContent({
-            model: "gemini-2.5-flash",
+            model: "gemini-3-pro",
             contents: [{
                     role: "user",
                     parts: [{
@@ -150,7 +166,7 @@ router.post("/resume-analyser", async (req, res) => {
                         }, {
                             inlineData: {
                                 mimeType: "application/pdf",
-                                data: pdfBase64.replace(/^data:application\/pdf; base64,/, "")
+                                data: pdfBase64.replace(/^data:application\/pdf;base64,/, "")
                             }
                         }
                     ]

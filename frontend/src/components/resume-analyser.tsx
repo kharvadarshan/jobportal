@@ -22,7 +22,6 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { ResumeAnalysisResponse } from "@/type";
-import { utils_service } from "@/context/AppContext";
 // import toast from "react-hot-toast";
 
 const ResumeAnalyzer = () => {
@@ -70,7 +69,7 @@ const ResumeAnalyzer = () => {
     try {
       const base64 = await convertToBase64(file);
       const { data } = await axios.post(
-        `${utils_service}/api/utils/resume-analyser`,
+        `${import.meta.env.NEXT_PUBLIC_UTILS_SERVICE_URL}/api/utils/resume-analyser`,
         { pdfBase64: base64 }
       );
       setResponse(data);
