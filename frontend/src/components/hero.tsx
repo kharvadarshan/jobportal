@@ -31,7 +31,7 @@ const Hero = () => {
 
                      <p className="text-lg md:text-xl leading-relaxed opacity-80 max-w-2xl">
                         Connect with top employers and discover opportunities that match 
-                        your skills. Wheather you're a job seeker or recruiter, we've got you 
+                        your skills. Wheather you are a job seeker or recruiter, we have got you 
                         covered with powerful tools and seamless experience.
                      </p>
 
@@ -84,7 +84,7 @@ const Hero = () => {
                 <div className="relative group">
                     <div className="absolute -inset-4 bg-blue-400 opacity-20 blur-xl group-hover:opacity-30 transition-opacity"></div>
                     <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-background">
-                        <img src="/hero.jpeg" className="object-cover object-center w-full h-full
+                        <img src="/hero.jpg" className="object-cover object-center w-full h-full
                             transform transition-transform duration-500 group-hover:scale-105"
                             alt="profile image"
                             />
