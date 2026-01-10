@@ -194,9 +194,9 @@ router.post("/resume-analyser",
            - Use of action verbs and quantifiable achievements
            - Section organization and flow
            `; 
-
+           console.log("Hii");
            const response  = await ai.models.generateContent({
-            model:"gemini-3-pro",
+            model:"gemini-2.5-flash",
             contents:[{
                 role:"user",
                 parts:[{
@@ -210,6 +210,9 @@ router.post("/resume-analyser",
             ]
             }]
            });
+
+
+           console.log("hii");
 
            let jsonResponse;
 
@@ -231,9 +234,11 @@ router.post("/resume-analyser",
              });
            }
 
+            res.json(jsonResponse);
+
       }catch(error:any)
       {
-        res.status(500).json({
+         return res.status(500).json({
             message: error.message,
         })
       }  
