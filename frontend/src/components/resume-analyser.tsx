@@ -21,8 +21,9 @@ import {
   Zap,
 } from "lucide-react";
 import axios from "axios";
-import { ResumeAnalysisResponse, UTILS_SERVICE } from "@/type";
-// import toast from "react-hot-toast";
+import { ResumeAnalysisResponse} from "@/type";
+import { UTILS_SERVICE } from "@/context/AppContext"
+import { toast } from "react-hot-toast";
 
 const ResumeAnalyzer = () => {
   const [open, setOpen] = useState(false);
@@ -60,8 +61,8 @@ const ResumeAnalyzer = () => {
 
   const analyzeResume = async () => {
     if (!file) {
-      // toast.error("Please upload a resume");
-      alert("Please upload a resume");
+     toast.error("Please upload a resume");
+      //alert("Please upload a resume");
       return;
     }
     
@@ -74,11 +75,11 @@ const ResumeAnalyzer = () => {
         { pdfBase64: base64 }
       );
       setResponse(data);
-      // toast.success("Resume analyzed successfully!");
-      alert("Resume analyzed successfully!");
+       toast.success("Resume analyzed successfully!");
+      //alert("Resume analyzed successfully!");
     } catch (error: any) {
-      // toast.error(error.response?.data?.message || "Failed to analyze resume");
-      alert(error.response?.data?.message || "Failed to analyze resume");
+     toast.error(error.response?.data?.message || "Failed to analyze resume");
+     // alert(error.response?.data?.message || "Failed to analyze resume");
       console.log(error);
     } finally {
       setLoading(false);

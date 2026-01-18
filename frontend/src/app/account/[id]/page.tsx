@@ -1,0 +1,52 @@
+"use client"
+import React,{ useState, useEffect } from 'react'
+import { User } from "@/type"
+import { useParams } from 'next/navigation';
+import { USER_SERVICE } from '@/context/AppContext';
+import Cookies from "js-cookie"
+import Info from "../(components)/info"
+
+const UserAccount = () => {
+    const [user, setUser] = useState<User | null>(null);
+    const [loading, setLoading] = useState(true);
+
+
+    const {id} = useParams();
+
+    async function fetchUser(){
+
+        const { token }  = Cookies.get("token");
+
+        try{
+            const { data } = await axios.get(`${USER_SERVICE}/api/user/${id}`,{
+                 headers: {
+                    Authorization: `Bearer ${token}`
+                 }
+            } )
+            
+            setUser(data);
+            
+        }catch(error)
+        {
+            console.log(error);
+        }finally {
+            setLoading(false);
+        }
+    }
+
+    useEffect(()=>{
+        fetchUser();
+    },[id]);
+
+  return (
+    <>
+       {
+          user && <div className="w-[90%] md:w-[60%] m-auto">
+                <Info user={user} isYourAccount={false} />
+          </div>
+       }
+    </>
+  )
+}
+
+export default UserAccount;

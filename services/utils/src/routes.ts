@@ -9,8 +9,9 @@ dotenv.config();
 
 const router = express.Router();
 
-//const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+
 const ai = new GoogleGenAI({});
+
 
 router.post("/upload",async(req:Request,res:Response)=>{
     try {
@@ -34,9 +35,12 @@ router.post("/upload",async(req:Request,res:Response)=>{
     {
              res.status(500).json({
                message:error.message
-             })
+             });
     }
 });
+
+
+
 
 router.post("/career",
     async(
@@ -126,6 +130,8 @@ router.post("/career",
         }
     }
 );
+
+
 
 
 router.post("/resume-analyser",

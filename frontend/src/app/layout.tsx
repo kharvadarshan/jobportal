@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import NavBar from "@/components/navbar"
 import { ThemeProvider } from "@/components/theme-provider";
+import { AppProvider } from "@/context/AppContext"
 import './globals.css';
 
 
@@ -18,7 +19,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body suppressHydrationWarning>
        
-       
+       <AppProvider>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -28,7 +29,7 @@ export default function RootLayout({
            <NavBar/>
           {children}
         </ThemeProvider>
-
+       </AppProvider>
       </body>
     </html>
   );

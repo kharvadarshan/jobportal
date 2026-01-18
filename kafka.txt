@@ -1,0 +1,5 @@
+6SCW5sUOQd2MdEBpMfyo2g
+
+.\bin\windows\kafka-storage.bat format -t 6SCW5sUOQd2MdEBpMfyo2g -c .\config\kraft\server.properties
+
+.\bin\windows\kafka-server-start.bat .\config\kraft\server.properties

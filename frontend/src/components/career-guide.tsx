@@ -1,12 +1,14 @@
 "use client"
 import React, { useState } from 'react'
 import { Sparkles,ArrowRight, X , Loader2, Target, Briefcase, TrendingUp, Lightbulb, BookOpen } from "lucide-react"
-import { CareerGuideResponse, UTILS_SERVICE } from '@/type'
+import { CareerGuideResponse } from '@/type'
 import axios from "axios"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog'
 import { Button } from "./ui/button"
 import { Label } from "./ui/label"
 import { Input } from "./ui/input"
+import { UTILS_SERVICE } from '@/context/AppContext'
+import { toast } from "react-hot-toast"
 
 const CareerGuide = () => {
     const [open,setOpen] = useState(false)
@@ -36,7 +38,7 @@ const CareerGuide = () => {
     const getCareerGuidance = async()=>{
       if(skills.length === 0)
       {
-         alert("Please add at least one skill");
+         toast.error("Please add at least one skill");
          return;
       }
       setLoading(true)
@@ -46,10 +48,10 @@ const CareerGuide = () => {
           });
 
           setResponse(data);
-          console.log("Career guidance generated.");
+          toast.success("Career guidance generated.");
       }catch(error)
       {
-          console.error(error);
+         toast.error(error);
       }finally{
         setLoading(false);
       }

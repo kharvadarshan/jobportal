@@ -9,7 +9,6 @@ const genai_1 = require("@google/genai");
 const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
 const router = express_1.default.Router();
-//const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 const ai = new genai_1.GoogleGenAI({});
 router.post("/upload", async (req, res) => {
     try {

@@ -4,8 +4,9 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Briefcase, Home, Info, User,LogOut, X, Menu } from "lucide-react"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { ModeToggle } from "./mode-toggle"
+import { useAppData } from '@/context/AppContext'
 
 const NavBar = () => {
 
@@ -14,15 +15,15 @@ const NavBar = () => {
     const toggleMenu = ()=>{
         setIsOpen(!isOpen);
     }
+     const { isAuth, user, setIsAuth, setUser, loading, logoutUser } = useAppData();
+    //const isAuth = false;
 
-    const isAuth = true;
-
-    const logoutHandler = ()=>{}
+    const logoutHandler = ()=>{ logoutUser(); }
   return (
     <nav className="z-50 sticky top-0 bg-background/80 border-b backdrop-blur-md shadow-sm ">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center h-16">
-                <div className="flex items-center  w-full">
+                <div className="flex items-center justify-between w-full">
                     <Link href={'/'} className="flex items-center gap-1 group shrink-0" >
                         <div className="text-2xl font-bold tracking-tight">
                             <span className="bg-linear-to-r from bg-blue-600 to-blue-800 bg-clip-text text-transparent">
@@ -62,13 +63,15 @@ const NavBar = () => {
                     { isAuth ? 
                         <Popover>
                          <PopoverTrigger asChild>
-                            <button className="flex items-center gap-2 hover:">
+                            <button className="flex items-center gap-2 hover:opacity-80 transition-opacity">
                                 <Avatar className="h-9 w-9 ring-2 ring-offset-2 
-                                ring-offset-background ring-blue-500/20 cursor-pointer 
+                                  ring-offset-background ring-blue-500/20 cursor-pointer 
                                 hover:ring-blue-500/40 transition-all
-                                ">
-                                    {/* <AvatarImage src={} alt="" /> */}
-                                    <AvatarFallback className="bg-blue-100 dark:bg-blue-900 text-blue-600"> D </AvatarFallback>
+                                  ">
+                                    <AvatarImage src={user?.profile_pic as string ||  ""}  alt={ user ? user.name :"" } />
+                                    <AvatarFallback className="bg-blue-100 dark:bg-blue-900 text-blue-600"> 
+                                        { user?.name?.charAt(0).toUpperCase() || "U" }
+                                    </AvatarFallback>
                                 </Avatar>
                             </button>
                          </PopoverTrigger>
@@ -76,9 +79,9 @@ const NavBar = () => {
                                 className="w-56 p-2" 
                                 align="end">
                                     <div className="px-3 py-2 mb-2 border-b">
-                                        <p className="text-sm font-semibold">Darshan</p>
+                                        <p className="text-sm font-semibold">{ user && user?.name }</p>
                                         <p className="text-xs opacity-60 truncate">
-                                            abc@gmail.com
+                                             { user && user?.email }
                                         </p>
                                     </div>
                             <Link href={'/account'} >
@@ -109,7 +112,7 @@ const NavBar = () => {
 
                 {/* Mobile Menu Button */}
 
-                    <div className="md:hidden flex items-center gap-3">
+                    <div className="md:hidden flex items-center justify-end gap-3">
                         <ModeToggle/>
                         <button 
                             onClick={toggleMenu}

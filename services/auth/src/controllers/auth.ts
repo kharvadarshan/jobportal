@@ -66,6 +66,8 @@ export const registerUser = TryCatch(async(req,res,next)=>{
             registeredUser = user;
     }
 
+    console.log(registeredUser);
+
     const token = jwt.sign(
                     { id : registeredUser?.user_id },
                     process.env.JWT_SECRET as string,
@@ -79,6 +81,7 @@ export const registerUser = TryCatch(async(req,res,next)=>{
         registeredUser,
         token
     });
+  
 });
 
 
