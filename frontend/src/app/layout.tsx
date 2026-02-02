@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import NavBar from "@/components/navbar"
 import { ThemeProvider } from "@/components/theme-provider";
 import { AppProvider } from "@/context/AppContext"
+import { Toaster } from "react-hot-toast";
 import './globals.css';
 
 
@@ -28,6 +29,7 @@ export default function RootLayout({
         >
            <NavBar/>
           {children}
+          <Toaster position="top-right" richColors />
         </ThemeProvider>
        </AppProvider>
       </body>

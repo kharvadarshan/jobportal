@@ -1,15 +1,20 @@
-import React,{ useRef,useState } from 'react'
+import React,{ useRef,useState, ChangeEvent } from 'react'
 import { AccountProps } from '@/type'
 import { Card } from '@/components/ui/card'
-import { Briefcase, FileText, Mail, NotepadText, Phone, Camera } from 'lucide-react'
+import { Briefcase, FileText, Mail, NotepadText, Phone, Camera, Edit, UserIcon } from 'lucide-react'
 import Link from "next/link"
 import { Button } from '@/components/ui/button'
+import { useAppData } from '../../../context/AppContext'
+import { Dialog , DialogContent, DialogDescription , DialogHeader, DialogTrigger, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+
 
 const Info: React.FC<AccountProps> = ({ user, isYourAccount }) => {
 
     const [btnLoading, setBtnLoading] = useState(false);
     const inputRef = useRef<HTMLInputElement | null>(null);
-    const editRef = useRef<HTMLInputElement | null>(null);
+    const editRef = useRef<HTMLButtonElement | null>(null);
     const resumeRef = useRef<HTMLInputElement | null>(null);
 
 
@@ -17,19 +22,27 @@ const Info: React.FC<AccountProps> = ({ user, isYourAccount }) => {
     const [phoneNumber, setPhoneNumber] = useState("");
     const [bio, setBio] = useState("");
 
-    const handlClick = ()=>{
+
+    const { updateProfilePic, updateResume, updateUser } = useAppData();
+
+    const handleClick = ()=>{
         inputRef.current?.click();
     }
 
     const changeHandler = (e:ChangeEvent<HTMLInputElement>)=>{
             const file = e.target.files?.[0]
             if(file){
-                    const formData = new formData();
+                    const formData = new FormData();
                     formData.append("file",file);  
+                    updateProfilePic(formData);
             }    
     };
 
-    const handleClick = ()=>{
+    const handleResumeClick=()=>{
+        resumeRef.current?.click();
+    }
+
+    const handleEditClick = ()=>{
         editRef.current?.click();
         setName(user.name);
         setPhoneNumber(user.phone_number);
@@ -37,7 +50,7 @@ const Info: React.FC<AccountProps> = ({ user, isYourAccount }) => {
     };
 
     const updateProfileHandler = ()=>{
-
+        updateUser(name, phoneNumber, bio);
     };
 
     const changeResume = (e:ChangeEvent<HTMLInputElement>)=>{
@@ -50,7 +63,8 @@ const Info: React.FC<AccountProps> = ({ user, isYourAccount }) => {
             }
 
             const formData = new FormData();
-            formdata.append("file",file);
+            formData.append("file",file);
+            updateResume(formData);
         }
     }
 
@@ -90,6 +104,20 @@ const Info: React.FC<AccountProps> = ({ user, isYourAccount }) => {
                         <div className="flex items-center gap-3">
                             <h1 className="text-3xl font-bold ">{user.name}</h1>
                             {/* edit button */}
+
+                            {
+                                isYourAccount && (
+                                     <Button 
+                                        variant={"ghost"} 
+                                        size={"icon"} 
+                                        className="h-8 w-8" 
+                                        onClick={handleEditClick}
+                                     >
+                                        <Edit size={16}/>
+                                     </Button>
+                                )
+                            }
+                           
                         </div>
                         <div className="flex items-center gap-2 text-sm opacity-70">
                              <Briefcase size={16} />
@@ -112,7 +140,7 @@ const Info: React.FC<AccountProps> = ({ user, isYourAccount }) => {
             <div className="mt-8">
                 <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
                     <Mail size={20} className="text-blue-600" />
-                    Contact Information
+                      Contact Information
                 </h2>
                 <div className="grid md:grid-cols-2 gap-4">
                     <div className="flex items-center gap-3 p-4 rounded-lg border hover:border-blue-500 transition-colors">
@@ -136,8 +164,12 @@ const Info: React.FC<AccountProps> = ({ user, isYourAccount }) => {
                     </div>
                 </div>
             </div >
+
             {/* Resume section */}
-            { user.role === "jobseeker" && user.resume &&
+
+            { 
+            
+                user.role === "jobseeker" && user.resume &&
                 <div className="mt-8">
                     <h2 className="text-lg font-semibold mt-4 flex items-center gap-2">
                         <NotepadText size={20} className="text-blue-600" /> Resume
@@ -152,10 +184,91 @@ const Info: React.FC<AccountProps> = ({ user, isYourAccount }) => {
                         </Link>
                     </div>
                     {/* edit button */}
+
+                    <Button variant={"outline"} size={"sm"} onClick={handleResumeClick} className="gap-2">Update</Button>
+                    <Input 
+                        type="file" 
+                        ref={resumeRef}
+                        className="hidden"
+                        accept="application/pdf"
+                        onChange={changeResume}
+                        />
                 </div>
              }
             </div>
         </Card>
+
+        {/* Dialog box for edit */}
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button ref={editRef} variant={"outline"} className="hidden" >
+                    Edit Profile
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                    <DialogTitle className="text-2xl">Edit Profile</DialogTitle>
+                </DialogHeader>
+                <DialogDescription>
+                    This action cannot be undone. This will permanently delete your data.
+                </DialogDescription>
+                <div className="space-y-5 py-4">
+                <div className="space-y-2">
+                    <Label htmlFor="name" className="text-sm font-medium flex items-center gap-2" >
+                        <UserIcon size={16}  />Full Name
+                    </Label>
+                    <Input 
+                     id="name"
+                     type="text"
+                     placeholder="Enter your name"  
+                     className="h-11"
+                     value={name}
+                     onChange={(e)=>setName(e.target.value)} 
+                    />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="phone" className="text-sm font-medium flex items-center gap-2" >
+                        <Phone size={16}  />Phone
+                    </Label>
+                    <Input 
+                     id="phone"
+                     type="number"
+                     placeholder="Enter your Phone Number"  
+                     className="h-11"
+                     value={phoneNumber}
+                     onChange={(e)=>setPhoneNumber(e.target.value)} 
+                    />
+                </div>
+                {
+                    user.role === "jobseeker" && (
+                        <div className="space-y-2">
+                                <Label htmlFor="bio" className="text-sm font-medium flex items-center gap-2" >
+                                    <FileText size={16}  />Bio
+                                </Label>
+                                <Input 
+                                  id="bio"
+                                  type="text"
+                                  placeholder="Enter your Bio"  
+                                  className="h-11"
+                                  value={bio}
+                                  onChange={(e)=>setBio(e.target.value)} 
+                                />
+                        </div>
+                    )}
+                    <DialogFooter>
+                        <Button
+                            disabled={btnLoading}
+                            onClick={updateProfileHandler}
+                            className="w-full h-11"
+                            type="submit"
+                        >
+                            { btnLoading ? "Saving Changes..." : "Save changes" }
+                        </Button>
+                    </DialogFooter>
+             </div>
+            </DialogContent>
+        </Dialog>
+
     </div>
   )
 }

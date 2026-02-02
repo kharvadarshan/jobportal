@@ -8,6 +8,9 @@ import jwt from 'jsonwebtoken';
 import { forgotPasswordTemplate } from '../utils/templete.js';
 import { publishToTopic } from "../producer.js";
 import { redisClient } from "../index.js";
+import crypto from 'node:crypto';
+import dotenv from 'dotenv';
+dotenv.config();
 export const registerUser = TryCatch(async (req, res, next) => {
     const { name, email, password, phoneNumber, role, bio } = req.body;
     if (!name || !email || !password || !phoneNumber || !role) {
@@ -41,7 +44,7 @@ export const registerUser = TryCatch(async (req, res, next) => {
         registeredUser = user;
     }
     console.log(registeredUser);
-    const token = jwt.sign({ id: registeredUser?.user_id }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ id: registeredUser?.[0]?.user_id }, process.env.JWT_SECRET, {
         expiresIn: "15d",
     });
     res.json({
@@ -117,8 +120,9 @@ export const resetPassword = TryCatch(async (req, res, next) => {
     const { token } = req.params;
     const { password } = req.body;
     let decoded;
+    const secret = process.env.JWT_SECRET;
     try {
-        decoded = jwt.verify(token, process.env.JWT_SECRET);
+        decoded = jwt.verify(token, secret);
     }
     catch (error) {
         throw new ErrorHandler(400, "Token Expired.");
@@ -142,4 +146,63 @@ export const resetPassword = TryCatch(async (req, res, next) => {
     res.json({
         message: "Password changed successfully."
     });
+});
+export const sendOtp = TryCatch(async (req, res, next) => {
+    try {
+        const { email } = req.body;
+        if (!email) {
+            return res.status(400).json({ message: "Email is required" });
+        }
+        const otp = Math.floor(100000 + Math.random() * 90000).toString();
+        const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+        const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+        await sql `
+        DELETE FROM otps WHERE email = ${email};
+    `;
+        await sql `
+        INSERT INTO otps (email,otp_hash, expires_at)
+        VALUES (${email},${otpHash},${expiresAt});
+    `;
+        await publishToTopic("otp-send-mail", {
+            to: email,
+            html: `
+            <h2>Email Verification</h2>
+            <p>Your OTP is <b>${otp}</b></p>
+            <p>Valid for 5 minutes</p>
+        `,
+        });
+        return res.json({ message: "OTP sent successfully" });
+    }
+    catch (error) {
+        console.error("Send OTP error:", error);
+        return res.status(500).json({ message: "Failed to send OTP" });
+    }
+});
+export const verifyOtp = TryCatch(async (req, res, next) => {
+    try {
+        const { email, otp } = req.body;
+        if (!email || !otp) {
+            return res.status(400).json({ message: "Email and OTP are required." });
+        }
+        let typedRows = await sql `
+           DELETE FROM otps 
+           WHERE email = ${email}
+           AND expires_at > NOW()
+           RETURNING otp_hash;
+        `;
+        const rows = typedRows;
+        if (rows.length === 0) {
+            return res.status(400).json({ message: "OTP expired." });
+        }
+        const hash = crypto.createHash("sha256").update(otp).digest("hex");
+        if (hash !== rows[0].otp_hash) {
+            return res.status(400).json({ message: "Invalid OTP" });
+        }
+        await sql `DELETE FROM otps WHERE email= ${email}`;
+        return res.json({ message: "Email verified." });
+    }
+    catch (error) {
+        console.error("Verify OTP error:", error);
+        return res.status(500).json({ message: "Internal server error. " });
+    }
 });

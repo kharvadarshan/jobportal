@@ -18,6 +18,7 @@ const startSendMailConsumer = async () => {
         await consumer.connect();
         const topicName = "send-mail";
         await consumer.subscribe({ topic: topicName, fromBeginning: false });
+        await consumer.subscribe({ topic: "otp-send-mail", fromBeginning: false });
         console.log("✅ Mail service consumer started, listening for sending mail.");
         await consumer.run({
             eachMessage: async ({ topic, partition, message }) => {
@@ -30,13 +31,24 @@ const startSendMailConsumer = async () => {
                             pass: process.env.EMAIL_PASS,
                         }
                     });
-                    await transporter.sendMail({
-                        from: "InternHire <no-reply>",
-                        to,
-                        subject,
-                        html,
-                    });
-                    console.log(`Mail has been sent to ${to}`);
+                    if (topic === "otp-send-mail") {
+                        await transporter.sendMail({
+                            from: "InternHire <no-reply>",
+                            to,
+                            subject,
+                            html,
+                        });
+                        console.log(`OTP mail sent to ${to}`);
+                    }
+                    if (topic === "send-mail") {
+                        await transporter.sendMail({
+                            from: "InternHire <no-reply>",
+                            to,
+                            subject,
+                            html,
+                        });
+                        console.log(`Mail has been sent to ${to}`);
+                    }
                 }
                 catch (error) {
                     console.log("Failed to send mail", error);

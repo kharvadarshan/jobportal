@@ -37,11 +37,117 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children })=>{
         }
     };
 
+    async function updateProfilePic(formData:any){
+        try{
+            const { data } = await  axios.put(`${USER_SERVICE}/api/user/update/pic`,formData,{
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+            toast.success(data.message);
+            fetchUser();
+        }catch(error:any)
+        {
+            toast.error(error.response.data.message);
+        }finally{
+            setLoading(false);
+        }
+    }
+
+
+    async function updateResume(formData:any){
+        try{
+            const { data } = await  axios.put(`${USER_SERVICE}/api/user/update/resume`,formData,{
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+            toast.success(data.message);
+            fetchUser();
+        }catch(error:any)
+        {
+            toast.error(error.response.data.message);
+        }finally{
+            setLoading(false);
+        }
+    }
+
+    async function updateUser(name:string,phoneNumber:string,bio:string){
+        setBtnLoading(true);
+        try{
+
+            const { data } = await axios.put(`${USER_SERVICE}/api/user/update/profile`,{
+                name,phoneNumber, bio
+            },{
+                headers:{
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+
+            toast.success(data.message);
+            fetchUser();
+
+        }catch(error:any)
+        {
+            toast.error(error.response.data.message);
+        }finally {
+            setBtnLoading(false);
+        }
+    }
+
     async function logoutUser(){
         Cookies.set("token","");
         setUser(null);
         setIsAuth(false);
         toast.success("Logged out successfully.");
+    }
+
+    async function addSkill(
+        skill: string,
+        setSkill: React.Dispatch<React.SetStateAction<string>>
+    ){
+        setBtnLoading(true);
+        try{
+
+            const { data } = await axios.post(`${USER_SERVICE}/api/user/skill/add`,
+                {
+                    skillName:skill
+                },{
+                headers:{
+                    Authorization: `Bearer ${token}`,
+                }
+            })
+            toast.success(data.message);
+            setSkill("");
+            fetchUser();
+        }catch(error:any)
+        {
+            toast.error(error.response.data.message);
+        }finally{
+            setBtnLoading(false);
+        }
+    }
+
+    async function removeSkill(
+        skill: string,
+    ){
+      
+        try{
+
+            const { data } = await axios.put(`${USER_SERVICE}/api/user/skill/delete`,
+                {
+                    skillName:skill
+                },{
+                headers:{
+                    Authorization: `Bearer ${token}`
+                },
+            });
+            toast.success(data.message);
+            fetchUser();
+        }catch(error:any)
+        {
+            toast.error(error.response.data.message);
+        }
     }
 
     useEffect(()=>{
@@ -58,10 +164,14 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children })=>{
             setUser, 
             setIsAuth, 
             setLoading,
-            logoutUser
+            logoutUser,
+            updateProfilePic,
+            updateResume,
+            updateUser,
+            addSkill,
+            removeSkill
         }}>
             { children }
-            <Toaster/>
         </AppContext.Provider>
      )
 };

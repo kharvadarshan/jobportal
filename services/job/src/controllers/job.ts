@@ -360,7 +360,7 @@ export const applyForJob = TryCatch(
             throw new ErrorHandler(400,"Job id is required.");
        }
 
-       const job = await sql`
+       const [job] = await sql`
          SELECT is_active FROM jobs WHERE job_id = ${job_id}
        `;
 

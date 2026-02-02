@@ -19,6 +19,9 @@ const NavBar = () => {
     //const isAuth = false;
 
     const logoutHandler = ()=>{ logoutUser(); }
+    
+    
+
   return (
     <nav className="z-50 sticky top-0 bg-background/80 border-b backdrop-blur-md shadow-sm ">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

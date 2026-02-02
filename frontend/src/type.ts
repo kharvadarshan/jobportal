@@ -76,7 +76,15 @@ export interface AppContextType{
     setLoading: React.Dispatch<React.SetStateAction<boolean>>;
     setIsAuth: React.Dispatch<React.SetStateAction<boolean>>;
     logoutUser: ()=> Promise<void>;
-
+    updateProfilePic: (formData:any)=>Promise<void>;
+    updateResume: (formData:any)=>Promise<void>;
+    updateUser: (name:string, phoneNumber:string, bio:string)=> Promise<void>;
+    addSkill: (
+        skill:string,
+        setSkill : React.Dispatch<React.SetStateAction<string>>)=> Promise<void>;
+    removeSkill: (
+        skill:string)=> Promise<void>;
+    
 }
 
 export interface AppProviderProps {
@@ -87,4 +95,48 @@ export interface AppProviderProps {
 export interface AccountProps {
     user: User;
     isYourAccount:boolean;
+}
+
+export interface Job{
+    job_id: number;
+    title: string;
+    description: string;
+    salary: number | null;
+    location: string | null;
+    job_type: "Full-time" | "Part-time" | "Contract" | "Intership";
+    openings: number;
+    role: string;
+    work_location: 'On-site' | 'Remote' | 'Hybrid';
+    company_id: number;
+    posted_by_recruiter_id: number;
+    created_at:string;
+    is_active: boolean;
+}
+
+export interface Company {
+    company_id: string;
+    name:string;
+    description:string;
+    website:string;
+    logo: string;
+    logo_public_id:string;
+    recruiter_id: number;
+    created_at: string;
+    job?: Job[];
+}
+
+type ApplicationStatus = 'Submitted' | 'Rejected' | 'Hired';
+
+export interface Application {
+    application_id: number;
+    job_id: number;
+    applicant_id: number;
+    applicant_email: string;
+    status: ApplicationStatus;
+    resume: string;
+    applied_at: string;
+    subscribed: boolean;
+    job_title: string;
+    job_salary: string;
+    job_location: string;
 }

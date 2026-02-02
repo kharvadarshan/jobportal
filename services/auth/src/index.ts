@@ -5,7 +5,16 @@ import { createClient } from 'redis';
 
 dotenv.config();
 export const redisClient = createClient({
-  url:process.env.REDIS_URL
+  url:process.env.REDIS_URL,
+  socket: {
+    reconnectStrategy: (retries) => {
+      if(retries > 10 ) return new Error('Max retries reached.');
+      return match.min(retries*100,3000);
+    },
+    connectTimeout : 10000,
+    keepAlive: 5000,
+  },
+  pingInternal: 3000,
 });
 
 
@@ -57,6 +66,15 @@ async function initDb() {
         PRIMARY KEY (user_id,skill_id)
        )
      `;
+     await sql`
+      CREATE TABLE IF NOT EXISTS otps(
+        id SERIAL PRIMARY KEY,
+        email VARCHAR(255) NOT NULL,
+        otp_hash VARCHAR(255) NOT NULL,
+        expires_at TIMESTAMP NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`;
+
 
      console.log("✅ Database table created successfully.");
 

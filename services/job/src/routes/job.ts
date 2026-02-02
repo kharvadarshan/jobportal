@@ -19,9 +19,9 @@ router.post("/company/new",isAuth, uploadFile, createCompany);
 router.delete("/company/:companyId",isAuth,deleteCompany);
 router.post("/new",isAuth,createJob);
 router.put("/:jobId",isAuth,updateJob);
-router.get("/company/all",isAuth,getAllCompany);
-router.get("/company/:id",isAuth,getCompanyDetails);
-router.get("/all",isAuth,getAllActiveJobs);
+router.get("/company/all",getAllCompany);
+router.get("/company/:id",getCompanyDetails);
+router.get("/all",getAllActiveJobs);
 router.get("/application/:jobId",isAuth,getAllapplicationForJob);
 router.put("/application/update/:id",isAuth,updateApplication);
 

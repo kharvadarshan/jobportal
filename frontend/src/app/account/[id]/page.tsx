@@ -5,6 +5,8 @@ import { useParams } from 'next/navigation';
 import { USER_SERVICE } from '@/context/AppContext';
 import Cookies from "js-cookie"
 import Info from "../(components)/info"
+import Skills from '@/components/skills';
+import axios from 'axios';
 
 const UserAccount = () => {
     const [user, setUser] = useState<User | null>(null);
@@ -43,6 +45,11 @@ const UserAccount = () => {
        {
           user && <div className="w-[90%] md:w-[60%] m-auto">
                 <Info user={user} isYourAccount={false} />
+                { 
+                user.role === "jobseeker" && (
+                  <Skills user={user} isYourAccount={false}/>
+                )
+             }
           </div>
        }
     </>
