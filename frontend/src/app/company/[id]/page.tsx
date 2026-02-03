@@ -1,16 +1,22 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from "next/navigation"
 import Cookies from "js-cookie";
 import { useAppData } from "@/context/AppContext";
 import Loading from "@/components/loading";
 import { Card } from "@/components/ui/card";
-import Company from "@/types"
+import { Label } from "@/components/ui/label";
+import { Input }  from "@/components/ui/input";
+import { Company, Job } from "@/type";
 import { JOB_SERVICE } from "@/context/AppContext";
-import { Globe,Briefcase } from "lucide-react";
+import { Globe,Briefcase, Plus, DollarSign, FileText, Building2, Users, MapPin, Clock, Laptop } from "lucide-react";
 import Link from "next/link"
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog , DialogTrigger, DialogContent, DialogClose, DialogHeader, DialogFooter } from "@/components/ui/dialog";
+import toast  from 'react-hot-toast'
+import axios from 'axios'
+import { Select, SelectItem, SelectValue, SelectTrigger, SelectContent } from "@/components/ui/select";
+
 
 const CompanyPage = ()=>{
 
@@ -36,12 +42,13 @@ const CompanyPage = ()=>{
     const [jobType, setJobType] = useState("");
     const [workLocation, setWorkLocation] = useState("");
     const [isActive, setIsActive] = useState(true);
-    const [companyId,]
+    const [companyId,setCompanyId] = useState("");
+
 
     async function fetchCompany(){
         try {
             setLoading(true);
-            const {data} = await axios.get(`${JOB_SERVICE}/api/job/company/${id}`);
+            const { data } = await axios.get(`${JOB_SERVICE}/api/job/company/${id}`);
             setCompany(data);
         }catch(error)
         {
@@ -55,9 +62,7 @@ const CompanyPage = ()=>{
         fetchCompany()
     },[id]);
 
-    if(loading) return <Loading/>
-
-    const isRecruiterOwner =  user && company && user.user_id === company.recruiter_id;
+   
 
     const clearInput = ()=>{
         setTitle("");
@@ -71,6 +76,25 @@ const CompanyPage = ()=>{
         setIsActive(true);
     };
 
+    const handleOpenUpdateModal = (job: Job) =>{
+        setSelectedJob(job);
+        setTitle(job.title);
+        setDescription(job.description);
+        setRole(job.role);
+        setSalary(String(job.salary || ""));
+        setLocation(job.location || "");
+        setOpenings(String(job?.openings || ""));
+        setJobType(job.job_type);
+        setIsActive(job.is_active);
+        setIsUpdatedModalOpen(true);
+    }
+
+    const handleCloseUpdateModal=()=>{
+        setIsUpdatedModalOpen(false);
+        setSelectedJob(null);
+        clearInput();
+    }
+
     const addJobHandler = async()=>{
 
         setBtnLoading(true);
@@ -78,7 +102,7 @@ const CompanyPage = ()=>{
             const jobData = { 
                 title,description,role,salary:Number(salary),
                 location, openings: Number(openings),
-                jobType, workLocation, companyId:id
+                job_type:jobType, work_location:workLocation, company_id:id
             }
 
             await axios.post(`${JOB_SERVICE}/api/job/new`, jobData, {
@@ -121,24 +145,6 @@ const CompanyPage = ()=>{
         }
     }
 
-    const handleOpenUpdateModal = (job: Job) =>{
-        setSelectedJob(job);
-        setTitle(job.title);
-        setDescription(job.description);
-        setRole(job.role);
-        setSalary(String(job.salary || ""));
-        setLocation(job.location || "");
-        setOpenings(String(job.response));
-        setJobType(job.jobType);
-        setIsActive(job.is_active);
-        setIsUpdatedModalOpen(true);
-    }
-
-    const handleCloseUpdateModal=()=>{
-        setIsUpdatedModalOpen(false);
-        setSelectedJob(null);
-        clearInput();
-    }
 
 
     const updateJobHandler = async()=>{
@@ -152,10 +158,10 @@ const CompanyPage = ()=>{
                 salary: Number(salary),
                 location,
                 openings:Number(openings),
-                job_type,
-                work_location,
+                job_type:jobType,
+                work_location:workLocation,
                 company_id:id,
-                is_active
+                is_active:isActive
             }
 
             await axios.put(`${JOB_SERVICE}/api/job/${selectedJob.job_id}`,updateData,{
@@ -177,7 +183,11 @@ const CompanyPage = ()=>{
     }
 
 
-    
+    if(loading) return <Loading/>
+
+    const isRecruiterOwner =  user && company &&  user.user_id === company.recruiter_id;
+    console.log(isRecruiterOwner);
+
 
     return (
         <div className="min-h-screen bg-secondary/30">
@@ -199,7 +209,7 @@ const CompanyPage = ()=>{
                                         {company.description}
                                     </p>
                                 </div>
-                                <Link href={company.website}  target="_blank" className="md:mb-4">
+                                <Link href={company.website || '#'}  target="_blank" className="md:mb-4">
                                     <Button className="gap-2">
                                         <Globe size={18} /> Visit Website
                                     </Button>
@@ -218,10 +228,173 @@ const CompanyPage = ()=>{
                                             <Briefcase size={20} className="text-blue-600"/>
                                         </div>
                                     </div>
-                                    <h2 className="text-2xl font-bold">Open Positionss</h2>
-                                    <p className="text-sm font-bold">{company.job}</p>
+                                    <h2 className="text-2xl font-bold text-white">Open Positionss</h2>
+                                    <p className="text-sm font-bold text-white">
+                                        {company.jobs?.length || 0 } active job
+                                        {company.jobs?.length !== 1 ? "s" : "" }
+                                    </p>
                                 </div>
                             </div>
+
+                            {
+                                true && 
+                                <>
+                                    <DialogTrigger asChild>
+                                        <Button className="gap-2">
+                                            <Plus size={18}/>
+                                             Post New Job
+                                        </Button>
+                                    </DialogTrigger>
+
+                                    <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto ">
+                                        <DialogHeader className="text-2xl flex items-center gap-2">
+                                            Post a new Job
+                                        </DialogHeader>
+                                         <div className="space-y-5 py-4">
+                                            <div className="space-y-2">
+                                                <Label htmlFor="title" className="text-sm font-medium flex items-center gap-2">
+                                                    <Briefcase size={16} /> Job Title
+                                                </Label>
+                                                <Input
+                                                 id="title"
+                                                 type="text"
+                                                 placeholder="Enter Job Title" 
+                                                 className="h-11"
+                                                 value={title}
+                                                 onChange={(e)=>setTitle(e.target.value)}  
+                                                />
+                                            </div>
+                                            <div>
+                                               <Label htmlFor="description" className="text-sm font-medium">
+                                                    <span className="flex items-center gap-2">
+                                                        <FileText size={16} /> Description
+                                                    </span>
+                                               </Label>
+                                               <Input
+                                                 id="description"
+                                                 type="text"
+                                                 placeholder="Enter Description" 
+                                                 className="h-11"
+                                                 value={description}
+                                                 onChange={(e)=>setDescription(e.target.value)}  
+                                               />
+                                            </div>
+                                            <div>
+                                               <Label htmlFor="role" className="text-sm font-medium flex items-center gap-2">
+                                                       <Building2 size={16} /> Role/Department
+                                               </Label>
+                                               <Input
+                                                 id="role"
+                                                 type="text"
+                                                 placeholder="Enter Job Role" 
+                                                 className="h-11"
+                                                 value={role}
+                                                 onChange={(e)=>setRole(e.target.value)}  
+                                               />
+                                            </div>
+                                        
+                                            <div>
+                                                <Label htmlFor="salary" className="text-sm font-medium flex items-center gap-2">
+                                                        <DollarSign size={16} /> Salary
+                                                </Label>
+                                                <Input
+                                                 id="salary"
+                                                 type="number"
+                                                 placeholder="Enter salary" 
+                                                 className="h-11 cursor-pointer"
+                                                 value={salary}
+                                                 onChange={(e) => setSalary(e.target.value)}  
+                                                />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="openings" className="text-sm font-medium flex items-center gap-2">
+                                                        <Users size={16} /> Openings
+                                                </Label>
+                                                <Input
+                                                 id="openings"
+                                                 type="number"
+                                                 placeholder="Eg. 5" 
+                                                 className="h-11 cursor-pointer"
+                                                 value={openings}
+                                                 onChange={(e) => setOpenings(e.target.value)}  
+                                                />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="location" className="text-sm font-medium flex items-center gap-2">
+                                                        <MapPin size={16} /> Location
+                                                </Label>
+                                                <Input
+                                                 id="location"
+                                                 type="text"
+                                                 placeholder="Enter location" 
+                                                 className="h-11 cursor-pointer"
+                                                 value={location}
+                                                 onChange={(e) => setLocation(e.target.value)}  
+                                                />
+                                            </div>
+
+                                            <div className="grid md:grid-col-2 gap-4">
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="job_type" className="text-sm font-medium flex items-center gap-1">
+                                                         <Clock size={16} /> Job Type
+                                                    </Label>
+                                                    <Select value={jobType} onValueChange={setJobType}>
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Select job type" />
+                                                        </SelectTrigger>
+
+                                                        <SelectContent>
+                                                            <SelectItem value="Full-time">
+                                                                Full-time
+                                                            </SelectItem>
+                                                            <SelectItem value="Part-time">
+                                                                Part-time
+                                                            </SelectItem>
+                                                            <SelectItem value="Contract">
+                                                                Contract
+                                                            </SelectItem>
+                                                            <SelectItem value="Internship">
+                                                                Internship
+                                                            </SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="work_location" className="text-sm font-medium flex items-center gap-1">
+                                                         <Laptop size={16} /> Work Location
+                                                    </Label>
+                                                    <Select value={workLocation} onValueChange={setWorkLocation}>
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Select Work Location" />
+                                                        </SelectTrigger>
+
+                                                        <SelectContent>
+                                                            <SelectItem value="On-site">
+                                                                On-site
+                                                            </SelectItem>
+                                                            <SelectItem value="Remote">
+                                                                Remote
+                                                            </SelectItem>
+                                                            <SelectItem value="Hybrid">
+                                                                Hybrid
+                                                            </SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                            </div>
+                                         </div>
+                                         <DialogFooter>
+                                            <DialogClose asChild>
+                                                <Button ref={addModalRef} variant={"outline"} >Cancel</Button>
+                                            </DialogClose>
+                                            <Button className="gap-2" disabled={btnLoading} onClick={addJobHandler}>
+                                                { btnLoading ? "Posting job..." : "Post Job"  }
+                                            </Button>
+                                         </DialogFooter>
+                                    </DialogContent>
+                                </>
+                            }
                         </Card>
                     </Dialog>
 
