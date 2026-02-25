@@ -1,5 +1,6 @@
 "use client"
 import React,{ useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useAppData } from '@/context/AppContext'
 import { redirect } from "next/navigation"
 import { Button } from "@/components/ui/button";
@@ -20,12 +21,14 @@ const LoginPage = () => {
      const [password,setPassword] = useState("");
      const [btnLoading, setBtnLoading] = useState(false);
 
+     const router = useRouter();
+
      const { isAuth, setUser, loading, setIsAuth } = useAppData();
 
-          if(loading) return <Loading/>;
+     if(loading) return <Loading/>;
 
 
-    if(isAuth) return redirect("/");
+    if(isAuth) return router.push("/");
 
     const submitHandler = async(e:FormEvent<HTMLFormElement>)=>{
         e.preventDefault();
@@ -67,7 +70,7 @@ const LoginPage = () => {
                 <p className="text-sm opacity-70">Sign in to continue your journey</p>
             </div>
             <div className="border border-gray-400 rounded-2xl p-8 shadow-lg backdrop-blur-sm">
-                <form onSubmit={submitHandler} type="submit" className="space-y-5" >
+                <form onSubmit={submitHandler}  className="space-y-5" >
                     <div className="space-y-2">
                         <Label htmlFor="email" className="text-sm font-medium" >Email Address</Label>
                         <div className="relative">

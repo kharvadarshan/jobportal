@@ -40,9 +40,11 @@ const Company = ()=>{
     }
 
     const token = Cookies.get("token");
+    const [companyLoading,setCompanyLoading] = useState(true);
     
     async function fetchCompanies()
     {
+        
         try {
 
             const { data } = await axios.get(`${JOB_SERVICE}/api/job/company/all`,{
@@ -56,6 +58,8 @@ const Company = ()=>{
         }catch(error)
         {
             console.log(error);
+        }finally{
+            setCompanyLoading(false);
         }
     }
 
@@ -124,6 +128,9 @@ const Company = ()=>{
 
      if(loading) return <Loading/>;
 
+
+     console.log(companies);
+
     return (
         <div className="max-w-7xl mx-auto px-4 py-6">
             <Card className="shadow-lg border-2 overflow-hidden">
@@ -147,9 +154,13 @@ const Company = ()=>{
                     </div>
                     
 
+                { 
+                   companyLoading ? 
+                    <Loading/>
+                    :
                     <div className="p-6">
                         {
-                            companies.length>0 ? <div className="grid gap-4" >
+                            companies.length > 0 ? <div className="grid gap-4" >
                                     {
                                         companies.map((c)=>(
                                             <div 
@@ -219,6 +230,7 @@ const Company = ()=>{
                             </>
                         }
                     </div>
+                }
             </Card>
 
             {/* Add Company Dialog */}

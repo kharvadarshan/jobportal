@@ -12,7 +12,7 @@ export const redisClient = createClient({
             return match.min(retries * 100, 3000);
         },
         connectTimeout: 10000,
-        keepAlive: 5000,
+        keepAlive: 30000,
     },
     pingInternal: 3000,
 });

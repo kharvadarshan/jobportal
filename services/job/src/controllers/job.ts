@@ -247,6 +247,13 @@ export const getAllCompany = TryCatch(
         req:AuthenticatedRequest,
         res
     )=>{
+        const user = req.user;
+
+        if(!user)
+        {
+            throw new ErrorHandler(401,"Authentication required.");
+        }
+
         const companies = await sql`SELECT * FROM companies WHERE recruiter_id=${req.user?.user_id}`;
         res.json(companies);
     }

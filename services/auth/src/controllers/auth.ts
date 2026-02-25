@@ -48,7 +48,7 @@ export const registerUser = TryCatch(async(req,res,next)=>{
 
         if(!file){
             throw new ErrorHandler(400,"Resume file is required for jobseekers.");
-         }
+        }
 
         const fileBuffer = getBuffer(file);
          
@@ -70,7 +70,6 @@ export const registerUser = TryCatch(async(req,res,next)=>{
             registeredUser = user;
     }
 
-    console.log(registeredUser);
 
     const token = jwt.sign(
                     { id : registeredUser?.[0]?.user_id },
@@ -143,6 +142,7 @@ export const loginUser = TryCatch(
 
 export const forgotPassword = TryCatch( async(req,res,next) =>{
     const { email } = req.body;
+
 
     if(!email){
         throw new ErrorHandler(400,"email is required.");

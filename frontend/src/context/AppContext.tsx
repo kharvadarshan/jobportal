@@ -150,6 +150,10 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children })=>{
         }
     }
 
+    const [applications, setApplications] = useState<Application[] | null>(null);
+
+    async function fetch
+
     useEffect(()=>{
         fetchUser();
     },[]);
@@ -180,10 +184,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children })=>{
 export const useAppData = ():AppContextType => {
 
     const context = useContext(AppContext);
-
     if(!context){
         throw new Error("useAppData must be used within AppProvider");
     }
-
     return context;
 }
