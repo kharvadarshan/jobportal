@@ -3,9 +3,10 @@ import React,{ useEffect } from 'react'
 import { useAppData } from '@/context/AppContext';
 import { useRouter } from "next/navigation";
 import Loading from '@/components/loading';
-import Info from "./(components)/info"
-import Skills from "@/components/skills"
-import Company from "./(components)/company"
+import Info from "./(components)/info";
+import Skills from "@/components/skills";
+import Company from "./(components)/company";
+import AppliedJobs from "./(components)/appliedJobs";
 
 const AccountPage = () => {
     const { isAuth, user, loading, applications } = useAppData();
@@ -29,6 +30,9 @@ const AccountPage = () => {
                 user.role === "jobseeker" && (
                   <Skills user={user} isYourAccount={true}/>
                 )
+             }
+             {
+                user.role === "jobseeker" && <AppliedJobs applications={applications} />
              }
              { 
                 user.role === "recruiter" && (

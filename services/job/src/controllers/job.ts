@@ -56,7 +56,7 @@ export const createCompany = TryCatch(
             throw new ErrorHandler(500,"Failed to create file buffer.");
          }
 
-          console.log("Hii",user);
+        
 
 
          const { data } = await axios.post(`${process.env.UPLOAD_SERVICE}/api/utils/upload`,
@@ -119,9 +119,6 @@ export const createJob = TryCatch(
             throw new ErrorHandler(403,"Forbidden: Only recruiter can create a company.");
         }
 
-        console.log(req.body);
-
-
         const { 
             title,
             description,
@@ -162,8 +159,7 @@ export const createJob = TryCatch(
         res.json({
             message:"Job posted successfully.",
             job:newJob
-        })
-
+        });
     }
 );
 
@@ -203,21 +199,21 @@ export const updateJob=TryCatch(
         }
 
         const existingJob = await sql`
-        SELECT posted_by_recruiter_id FROM jobs WHERE job_id = ${req.params.jobId}
+        SELECT posted_by_recruiter_id FROM jobs WHERE job_id = ${req.params.id}
         `;
 
         if(!existingJob || existingJob.length === 0){
             throw new ErrorHandler(404,"Job not found.");
         }
 
-       console.log(existingJob);
+       
 
         if(existingJob[0].posted_by_recruiter_id !== user.user_id)
         {
             throw new ErrorHandler(403,"Forbiden: You are not allowed.");
         }
 
-        console.log(user);
+       
 
         const updateJob = await sql`
         UPDATE jobs SET title= ${title},
@@ -240,6 +236,18 @@ export const updateJob=TryCatch(
 
     }
 );
+
+export const getJobSingleDetails= TryCatch(
+    async (
+        req,
+        res
+    ) => {
+       
+        const job = await sql`SELECT * FROM jobs WHERE job_id=${req.params.jobId}`;
+        res.json(job);
+
+    }
+)
 
 
 export const getAllCompany = TryCatch(
@@ -310,8 +318,15 @@ export const getAllActiveJobs = TryCatch(
         JOIN companies c ON j.company_id = c.company_id WHERE j.is_active=true
         `;
 
-        const values = [];
+        let values: any[] = [];
 
+        if(!title || !location)
+        {
+            const jobs1 = await sql.query(queryString,values);
+            return res.json(jobs1);
+        }
+       
+         
         let paramIndex = 1;
 
         if(title)
@@ -330,9 +345,10 @@ export const getAllActiveJobs = TryCatch(
 
         queryString +=" ORDER BY j.created_at DESC";
 
-        const jobs = (await sql.query(queryString,values)) as any[];
+        console.log(values);
+        const jobs = await sql.query(queryString,values);
 
-        res.json(jobs);
+        return res.json(jobs);
     }
 );
 

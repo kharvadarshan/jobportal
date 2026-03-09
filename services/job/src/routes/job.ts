@@ -9,7 +9,8 @@ import {
     getCompanyDetails,
     getAllActiveJobs,
     getAllapplicationForJob,
-    updateApplication
+    updateApplication,
+    getJobSingleDetails
  } from "../controllers/job.js";
 import uploadFile from "../middleware/multer.js";
 
@@ -18,10 +19,12 @@ const router = express.Router();
 router.post("/company/new",isAuth, uploadFile, createCompany);
 router.delete("/company/:companyId",isAuth,deleteCompany);
 router.post("/new",isAuth,createJob);
-router.put("/:jobId",isAuth,updateJob);
+router.get("/all",isAuth,getAllActiveJobs);
+router.put("/:id",isAuth,updateJob);
+router.get("/:jobId",getJobSingleDetails);
 router.get("/company/all",isAuth, getAllCompany);
 router.get("/company/:id",getCompanyDetails);
-router.get("/all",isAuth,getAllActiveJobs);
+
 router.get("/application/:jobId",isAuth,getAllapplicationForJob);
 router.put("/application/update/:id",isAuth,updateApplication);
 

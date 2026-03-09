@@ -9,12 +9,12 @@ export const redisClient = createClient({
   socket: {
     reconnectStrategy: (retries) => {
       if(retries > 10 ) return new Error('Max retries reached.');
-      return match.min(retries*100,3000);
+      return Math.min(retries*100,3000);
     },
     connectTimeout : 10000,
-    keepAlive: 30000,
+    keepAlive: true,
   },
-  pingInternal: 3000,
+  pingInterval: 3000,
 });
 
 

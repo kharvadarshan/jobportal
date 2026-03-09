@@ -4,10 +4,12 @@ import { useState,useContext, createContext, useEffect } from "react"
 import toast, { Toaster } from "react-hot-toast" 
 import axios from 'axios'
 import Cookies from "js-cookie"
+import { Application } from "@/type"
 export const UTILS_SERVICE = "http://localhost:5001"
 export const AUTH_SERVICE = "http://localhost:5000"
 export const USER_SERVICE = "http://localhost:5002"
 export const  JOB_SERVICE = "http://localhost:5003"
+export const PAYMENT_SERVICE = "http://localhost:5004"
 
 
 const AppContext = createContext<AppContextType | undefined >(undefined);
@@ -152,10 +154,49 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children })=>{
 
     const [applications, setApplications] = useState<Application[] | null>(null);
 
-    async function fetch
+    async function fetchApplications(){
+        try {
+            const { data } = await axios.get(`${USER_SERVICE}/api/user/application/all`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
+            setApplications(data as Application[]);
+        }catch(error)
+        {
+            console.log(error);
+        }
+    }
+
+    async function applyJob(job_id:number){
+        setBtnLoading(true);
+        try{
+            const { data } = await axios.post(`${USER_SERVICE}/api/user/apply/job`,{ job_id },
+                {
+                    headers:{
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
+
+            toast.success(data.message)
+            fetchApplications();
+
+        }catch(error:any)
+        {
+            toast.error(error.response.data.message);
+        }finally{
+            setBtnLoading(false);
+        }
+    }
+    
+    
 
     useEffect(()=>{
         fetchUser();
+        fetchApplications();
     },[]);
 
 
@@ -165,6 +206,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children })=>{
             loading, 
             btnLoading , 
             isAuth,
+            applications,
             setUser, 
             setIsAuth, 
             setLoading,
@@ -173,7 +215,9 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children })=>{
             updateResume,
             updateUser,
             addSkill,
-            removeSkill
+            removeSkill,
+            applyJob,
+            fetchApplications,
         }}>
             { children }
         </AppContext.Provider>

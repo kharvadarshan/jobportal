@@ -1,8 +1,14 @@
 "use client"
-import React from "react";
-import { Job } from "@/type";
+import React,{ useState,  useEffect } from "react";
+import { Application, Job } from "@/type";
+import { Card, CardContent, CardHeader  } from "@/components/ui/card";
+import { Building2, Briefcase , MapPin, DollarSign, ArrowRight, CheckCircle  } from "lucide-react";
+import Link from "next/link"
+import { useAppData } from "@/context/AppContext";
+import { Button } from "@/components/ui/button";
 
 
+ 
 interface JobCardProps {
     job:Job
 }
@@ -12,20 +18,23 @@ const JobCard: React.FC<JobCardProps> = ({job}) => {
 
     const { user, btnLoading, applyJob, applications } = useAppData();
 
+
     const applyJobHandler = (id:number) => {
         applyJob(id);
     }
 
-    useEffect(()=>{
-        if(applications && job.job_id ){
-              applications.forEach((item: any)=>{
-                if(item).0
-                .............................22222,,.....0
-              })  
-        }
-    });
+    const [ applied, setApplied ] = useState(false);
 
-    const { user, btnL } = useAppData();
+    useEffect(()=>{
+        if(applications && job.job_id){
+            applications?.forEach((item:Application) => {
+                if(item.job_id === job.job_id)
+                {
+                    setApplied(true);
+                }
+            })
+        }
+    },[applications, job.job_id]);
 
     return <Card className="w-full max-w-[380px] hover:shadow-lg transition-all duration-300 border-2 hover:border-blue-500 group">
                 <CardHeader className="space-y-4 pb-4">
@@ -75,13 +84,26 @@ const JobCard: React.FC<JobCardProps> = ({job}) => {
                         {
                             user && user.role === "jobseeker" && 
                             <>
-                               { 
-                                job.is_active !== false && 
-                                <Button disabled={btnLoading} className="flex-1 gap-2">
-                                    <Briefcase size={16} />
-                                     Easy Apply
-                                </Button>
-                               }
+                            {
+                                applied ? 
+                                <>
+                                    <div className="flex-1 flex items-center justify-center gap-2 text-green-600 font-medium text-sm bg-green-100 dark:bg-green-30 rounded-md px-3 py-2">
+                                        <CheckCircle size={15} />
+                                        Applied
+                                    </div>
+                                </>
+                                 : 
+                                <>
+                                    { 
+                                      job.is_active !== false && 
+                                      <Button disabled={btnLoading} onClick={()=>applyJobHandler(job.job_id)} className="flex-1 gap-2">
+                                          <Briefcase size={16} />
+                                           Easy Apply
+                                      </Button>
+                                    }
+                                 </> 
+                            }
+                              
                             </>
                         }
                     </div>

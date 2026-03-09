@@ -1,5 +1,5 @@
 "use client"
-import React,{ useState } from 'react'
+import React,{ useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAppData } from '@/context/AppContext'
 import { redirect } from "next/navigation"
@@ -23,12 +23,17 @@ const LoginPage = () => {
 
      const router = useRouter();
 
-     const { isAuth, setUser, loading, setIsAuth } = useAppData();
+     const { isAuth, loading, setUser, setIsAuth, fetchApplications } = useAppData();
 
-     if(loading) return <Loading/>;
+     
 
 
-    if(isAuth) return router.push("/");
+    useEffect(()=>{
+        if(isAuth)
+        {
+            router.push("/");
+        }
+    },[isAuth]);
 
     const submitHandler = async(e:FormEvent<HTMLFormElement>)=>{
         e.preventDefault();
@@ -42,7 +47,7 @@ const LoginPage = () => {
                 password
             });
 
-            toast.success(data?.message);
+            toast.success(data?.message);       
             Cookies.set("token",data?.token,{
                 expires:15,
                 secure:true,
@@ -51,6 +56,8 @@ const LoginPage = () => {
 
             setUser(data?.userObject);
             setIsAuth(true);
+            fetchApplications();
+
         }catch(error:any)
         {
             toast.error(error?.response?.data?.message);
@@ -59,6 +66,8 @@ const LoginPage = () => {
            setBtnLoading(false);
         }
     }
+    
+    if(loading) return <Loading/>;
      
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-12">

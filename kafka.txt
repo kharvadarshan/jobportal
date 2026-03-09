@@ -2,6 +2,6 @@
 
 .\bin\windows\kafka-storage.bat random-uuid
 
-.\bin\windows\kafka-storage.bat format -t AhhrT0YbRV-e53tCg_dqSg -c .\config\kraft\server.properties
+.\bin\windows\kafka-storage.bat format -t f_NMHYPPTl62-PnBLwVHIg -c .\config\kraft\server.properties
 
 .\bin\windows\kafka-server-start.bat .\config\kraft\server.properties   

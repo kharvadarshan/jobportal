@@ -375,7 +375,6 @@ export const getAllapplications = TryCatch(
         AS job_location FROM applications a JOIN jobs j ON a.job_id=j.job_id WHERE 
         a.applicant_id = ${req.user?.user_id}
         `;
-
         res.json(applications);
 
     }
