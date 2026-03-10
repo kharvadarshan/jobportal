@@ -3,7 +3,7 @@ import React from 'react';
 import { Application } from "@/type";
 import { CheckCircle2,DollarSign,Eye, XCircle, Clock, Briefcase } from 'lucide-react';
 import { Card } from "@/components/ui/card";
-import Link from "next/navigation";
+import Link from "next/link";
 
 
 interface AppliedJobsProps {
@@ -48,16 +48,16 @@ const AppliedJobs:React.FC<AppliedJobsProps> = ({applications}) => {
                 </div>
                 <h1 className="text-2xl font-bold" >Your Applied Jobs</h1>
                 <p className="text-sm font-bold" >
-                    {applications.length} applications submitted
+                    {applications?.length} applications submitted
                 </p>
             </div>
 
             <div className="p-6" >
                 {
-                    applications && applications.length > 0
+                    applications && applications?.length > 0
                     ? 
                     <div className="space-y-4">
-                        {applications.map((a)=>{
+                        {applications.map((a:Application)=>{
                             const statusConfig = getStatusConfig(a.status);
                             const StatusIcon = statusConfig.icon
                             

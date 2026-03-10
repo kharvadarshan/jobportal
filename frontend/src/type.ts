@@ -144,3 +144,88 @@ export interface Application {
     job_salary: string;
     job_location: string;
 }
+
+
+
+export interface PersonalInfo {
+  fullName: string;
+  email: string;
+  phone: string;
+  location: string;
+  linkedin?: string;
+  github?: string;
+  website?: string;
+  summary?: string;
+}
+
+export interface Skill {
+  category: string;
+  items: string[];
+}
+
+export interface Education {
+  id: string;
+  institution: string;
+  degree: string;
+  field: string;
+  startDate: string;
+  endDate: string;
+  gpa?: string;
+  achievements?: string[];
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string;
+  technologies: string[];
+  link?: string;
+  highlights?: string[];
+}
+
+export interface Experience {
+  id: string;
+  company: string;
+  position: string;
+  startDate: string;
+  endDate: string;
+  location?: string;
+  highlights: string[];
+}
+
+export interface Certification {
+  id: string;
+  name: string;
+  issuer: string;
+  date: string;
+  expiryDate?: string;
+  credentialId?: string;
+  link?: string;
+}
+
+export interface ResumeData {
+  personalInfo: Partial<PersonalInfo>;
+  skills: Skill[];
+  education: Education[];
+  projects: Project[];
+  experience: Experience[];
+  certifications: Certification[];
+}
+
+export type SectionKey = 'personalInfo' | 'skills' | 'education' | 'projects' | 'experience' | 'certifications';
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: Date;
+}
+
+export const SECTIONS: { key: SectionKey; label: string; icon: string; description: string }[] = [
+  { key: 'personalInfo', label: 'Personal Info', icon: '👤', description: 'Basic contact & summary' },
+  { key: 'skills', label: 'Skills', icon: '⚡', description: 'Technical & soft skills' },
+  { key: 'education', label: 'Education', icon: '🎓', description: 'Degrees & certificates' },
+  { key: 'projects', label: 'Projects', icon: '🚀', description: 'Work & side projects' },
+  { key: 'experience', label: 'Experience', icon: '💼', description: 'Work history' },
+  { key: 'certifications', label: 'Certifications', icon: '🏆', description: 'Professional certs' },
+];

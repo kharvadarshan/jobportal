@@ -23,7 +23,7 @@ const Info: React.FC<AccountProps> = ({ user, isYourAccount }) => {
     const [bio, setBio] = useState("");
 
     const router = useRouter();
-    const { updateProfilePic, updateResume, updateUser } = useAppData();
+    const { isAuth, updateProfilePic, updateResume, updateUser } = useAppData();
 
     const handleClick = ()=>{
         inputRef.current?.click();
@@ -40,6 +40,14 @@ const Info: React.FC<AccountProps> = ({ user, isYourAccount }) => {
 
     const handleResumeClick=()=>{
         resumeRef.current?.click();
+    }
+
+     const handleResumeBuildClick=()=>{
+        if(isAuth){
+            router.push('/resume-chat');
+        }else{
+            router.push('/login');
+        }
     }
 
     const handleEditClick = ()=>{
@@ -184,15 +192,25 @@ const Info: React.FC<AccountProps> = ({ user, isYourAccount }) => {
                         </Link>
                     </div>
                     {/* edit button */}
-
-                    <Button variant={"outline"} size={"sm"} onClick={handleResumeClick} className="gap-2">Update</Button>
-                    <Input 
-                        type="file" 
-                        ref={resumeRef}
-                        className="hidden"
-                        accept="application/pdf"
-                        onChange={changeResume}
-                        />
+                    <div className="flex flex-row items-start justify-start mt-2" >
+                             <Button variant={"outline"} size={"sm"} onClick={handleResumeClick} className="gap-2 mr-1">Update</Button>
+                             <Input 
+                                 type="file" 
+                                 ref={resumeRef}
+                                 className="hidden"
+                                 accept="application/pdf"
+                                 onChange={changeResume}
+                                 />
+                            <Button 
+                              variant={"outline"} 
+                              size={"sm"} 
+                              onClick={handleResumeBuildClick} 
+                              className="gap-2 ml-1 bg-gray-900 text-white border-gray-700 hover:bg-gray-800 hover:text-white hover:border-gray-600 transition-all duration-200 shadow-md hover:shadow-gray-900/50 hover:shadow-lg text-xs sm:text-sm px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-lg font-medium"
+                            >
+                              <span className="hidden sm:inline">Build your Resume with AI</span>
+                              <span className="sm:hidden">AI Resume</span>
+                            </Button>                
+                    </div>
                 </div>
              }
 
