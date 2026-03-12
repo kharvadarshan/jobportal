@@ -2,7 +2,6 @@
 import React,{ useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAppData } from '@/context/AppContext'
-import { redirect } from "next/navigation"
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label"
 import { Mail ,Lock , ArrowRight } from "lucide-react"
@@ -25,9 +24,6 @@ const LoginPage = () => {
 
      const { isAuth, loading, setUser, setIsAuth, fetchApplications } = useAppData();
 
-     
-
-
     useEffect(()=>{
         if(isAuth)
         {
@@ -47,8 +43,9 @@ const LoginPage = () => {
                 password
             });
 
-            toast.success(data?.message);       
-            Cookies.set("token",data?.token,{
+
+            toast.success(data?.message as string);       
+            Cookies.set("token",data?.token as string,{
                 expires:15,
                 secure:true,
                 path:"/"

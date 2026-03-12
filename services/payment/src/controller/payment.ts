@@ -72,7 +72,7 @@ export const paymentVerification = TryCatch(
 
                 const thirtyDays = 30 * 24 * 60 * 60 * 1000;
 
-                const expiryDate =  new Date(Date.now().getTime()+thirtyDays)
+                const expiryDate =  new Date(Date.now() + thirtyDays)
 
                 const [ updatedUser ] = await sql`UPDATE users SET subscription = ${expiryDate} WHERE user_id = ${user?.user_id} RETURNING * `;
 

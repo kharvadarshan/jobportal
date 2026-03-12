@@ -1,0 +1,7 @@
+docker build -t darshankharva/auth-service:1.0 ./services/auth
+docker build -t darshankharva/user-service:1.0 ./services/user
+docker build -t darshankharva/job-service:1.0 ./services/job
+docker build -t darshankharva/utils-service:1.0 ./services/utils
+docker build -t darshankharva/payment-service:1.0 ./services/payment
+docker build -t darshankharva/resume-builder-service:1.0 ./services/resume-builder
+docker build -t darshankharva/frontend:1.0 ./frontend

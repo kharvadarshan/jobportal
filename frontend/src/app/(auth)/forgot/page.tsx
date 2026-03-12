@@ -28,7 +28,7 @@ const ForgotPage = () => {
 
         try {
 
-            const { data } = await axios.post(`${AUTH_SERVICE}/api/auth/forgot`,{ email });
+            const { data } = await axios.post<{message:string}>(`${AUTH_SERVICE}/api/auth/forgot`,{ email });
 
             toast.success(data.message);
             setEmail("");

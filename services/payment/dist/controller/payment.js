@@ -46,7 +46,7 @@ exports.paymentVerification = (0, TryCatch_1.TryCatch)(async (req, res) => {
     const isAuthentic = expectedSignature === razorpay_signature;
     if (isAuthentic) {
         const thirtyDays = 30 * 24 * 60 * 60 * 1000;
-        const expiryDate = new Date(Date.now().getTime() + thirtyDays);
+        const expiryDate = new Date(Date.now() + thirtyDays);
         const [updatedUser] = await (0, db_js_1.sql) `UPDATE users SET subscription = ${expiryDate} WHERE user_id = ${user?.user_id} RETURNING * `;
         res.json({
             message: "Subscription Purchased Successfully",
